@@ -215,7 +215,15 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to enhance image")
+        let errorMessage = "Failed to enhance image"
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.error || errorMessage
+        } catch {
+          const errorText = await response.text()
+          errorMessage = errorText || errorMessage
+        }
+        throw new Error(errorMessage)
       }
 
       const data = await response.json()
@@ -242,7 +250,7 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: "Sorry, I couldn't enhance the image. Please try again.",
+        content: error instanceof Error ? error.message : "Sorry, I couldn't enhance the image. Please try again.",
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, errorMessage])
@@ -267,7 +275,15 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
       })
 
       if (!response.ok) {
-        throw new Error("Failed to upscale image")
+        let errorMessage = "Failed to upscale image"
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.error || errorMessage
+        } catch {
+          const errorText = await response.text()
+          errorMessage = errorText || errorMessage
+        }
+        throw new Error(errorMessage)
       }
 
       const data = await response.json()
@@ -294,7 +310,7 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: "Sorry, I couldn't upscale the image. Please try again.",
+        content: error instanceof Error ? error.message : "Sorry, I couldn't upscale the image. Please try again.",
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, errorMessage])
@@ -340,7 +356,6 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
         <ChatMessages
           messages={messages}
           onUpscaleImage={handleUpscaleImage}
-          onEnhanceImage={handleEnhanceImage}
           isLoading={isLoading}
         />
         <ChatInputWithFiles
