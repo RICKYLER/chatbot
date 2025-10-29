@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { useState, useRef } from "react"
-import { Upload, ImageIcon, X, Send, Sparkles } from "lucide-react"
+import { Upload, ImageIcon, X, Send, Sparkles, Plus, Mic } from "lucide-react"
 
 interface FileUpload {
   id: string
@@ -25,6 +25,7 @@ export function ChatInputWithFiles({ onSendMessage, onEnhanceImage, disabled, is
   const [enhancingImageId, setEnhancingImageId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
+  const [plusOpen, setPlusOpen] = useState(false)
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, type: "file" | "image") => {
     const selectedFiles = e.currentTarget.files
@@ -81,17 +82,17 @@ export function ChatInputWithFiles({ onSendMessage, onEnhanceImage, disabled, is
   const hasImageAndPrompt = files.some((f) => f.type === "image") && input.trim()
 
   return (
-    <form onSubmit={handleSubmit} className="border-t border-slate-200 bg-white p-6">
+    <form onSubmit={handleSubmit} className="border-t border-slate-200 bg-white p-3 sm:p-6">
       {/* File Previews */}
       {files.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-3">
+        <div className="mb-3 sm:mb-4 flex flex-wrap gap-3">
           {files.map((file) => (
-            <div key={file.id} className="relative bg-slate-100 rounded-lg p-2 flex items-center gap-2 group">
+            <div key={file.id} className="relative bg-slate-100 rounded-lg p-2 flex items-center gap-2 group w-full sm:w-auto">
               {file.type === "image" && file.preview ? (
                 <img
                   src={file.preview || "/placeholder.svg"}
                   alt={file.name}
-                  className="w-12 h-12 rounded object-cover"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded object-cover"
                 />
               ) : (
                 <div className="w-12 h-12 bg-slate-200 rounded flex items-center justify-center">
@@ -99,8 +100,8 @@ export function ChatInputWithFiles({ onSendMessage, onEnhanceImage, disabled, is
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-medium truncate">{file.name}</p>
-                <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(1)} KB</p>
+                <p className="text-[11px] sm:text-xs font-medium truncate">{file.name}</p>
+                <p className="text-[11px] sm:text-xs text-slate-500">{(file.size / 1024).toFixed(1)} KB</p>
               </div>
 
               {file.type === "image" && hasImageAndPrompt && (
@@ -127,57 +128,154 @@ export function ChatInputWithFiles({ onSendMessage, onEnhanceImage, disabled, is
         </div>
       )}
 
-      {/* Input Area */}
-      <div className="flex gap-3">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          disabled={disabled || isLoading}
-          placeholder={hasImageAndPrompt ? "Describe how to enhance the image..." : "Type a message or upload files..."}
-          className="flex-1 rounded-lg border border-slate-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-50"
-        />
+      {/* Mobile Minimal Input */}
+      <div className="sm:hidden relative">
+        <div className="flex items-center gap-2 bg-slate-100 border border-slate-200 rounded-full px-2 py-1.5">
+          {/* Plus (mobile upload menu) */}
+          <button
+            type="button"
+            aria-label="Add"
+            onClick={() => setPlusOpen((v) => !v)}
+            disabled={disabled || isLoading}
+            className="shrink-0 w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center"
+          >
+            <Plus size={18} />
+          </button>
 
-        {/* File Upload Button */}
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={disabled || isLoading}
-          className="px-3 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50 transition"
-          title="Upload file"
-        >
-          <Upload size={20} />
-        </button>
+          {/* Text input */}
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={disabled || isLoading}
+            placeholder={hasImageAndPrompt ? "Describe the enhancement..." : "Ask anything"}
+            className="flex-1 bg-transparent outline-none text-sm px-1"
+          />
 
-        {/* Image Upload Button */}
-        <button
-          type="button"
-          onClick={() => imageInputRef.current?.click()}
-          disabled={disabled || isLoading}
-          className="px-3 py-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 disabled:opacity-50 transition"
-          title="Upload image"
-        >
-          <ImageIcon size={20} />
-        </button>
+          {/* Mic (non-functional placeholder) */}
+          <button
+            type="button"
+            aria-label="Voice"
+            disabled
+            className="hidden xs:flex shrink-0 w-9 h-9 rounded-full bg-slate-200 text-slate-600 items-center justify-center"
+            title="Voice input coming soon"
+          >
+            <Mic size={16} />
+          </button>
 
-        {/* Send Button */}
-        <button
-          type="submit"
-          disabled={disabled || isLoading || (!input.trim() && files.length === 0)}
-          className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 transition flex items-center gap-2"
-        >
-          {isLoading ? (
-            <>
+          {/* Send */}
+          <button
+            type="submit"
+            disabled={disabled || isLoading || (!input.trim() && files.length === 0)}
+            aria-label="Send"
+            className="shrink-0 w-9 h-9 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center"
+          >
+            <Send size={16} />
+          </button>
+        </div>
+
+        {/* Plus dropdown menu */}
+        {plusOpen && (
+          <div className="absolute bottom-12 left-2 z-10 w-44 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setPlusOpen(false)
+                fileInputRef.current?.click()
+              }}
+              className="w-full px-3 py-2 text-sm text-left hover:bg-slate-50 flex items-center gap-2"
+            >
+              <Upload size={16} className="text-slate-600" /> Upload file
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPlusOpen(false)
+                imageInputRef.current?.click()
+              }}
+              className="w-full px-3 py-2 text-sm text-left hover:bg-slate-50 flex items-center gap-2"
+            >
+              <ImageIcon size={16} className="text-slate-600" /> Upload image
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Desktop/Tablet Input (capsule variant) */}
+      <div className="hidden sm:block relative">
+        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-full px-3 py-2">
+          {/* Plus (upload menu) */}
+          <button
+            type="button"
+            aria-label="Add"
+            onClick={() => setPlusOpen((v) => !v)}
+            disabled={disabled || isLoading}
+            className="shrink-0 w-10 h-10 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center"
+          >
+            <Plus size={18} />
+          </button>
+
+          {/* Text input */}
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={disabled || isLoading}
+            placeholder={hasImageAndPrompt ? "Describe how to enhance the image..." : "Ask anything"}
+            className="flex-1 bg-transparent outline-none text-sm md:text-base px-1"
+          />
+
+          {/* Mic placeholder */}
+          <button
+            type="button"
+            aria-label="Voice"
+            disabled
+            className="shrink-0 w-10 h-10 rounded-full bg-slate-200 text-slate-600 items-center justify-center hidden md:flex"
+            title="Voice input coming soon"
+          >
+            <Mic size={18} />
+          </button>
+
+          {/* Send */}
+          <button
+            type="submit"
+            disabled={disabled || isLoading || (!input.trim() && files.length === 0)}
+            aria-label="Send"
+            className="shrink-0 w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center"
+          >
+            {isLoading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Sending...
-            </>
-          ) : (
-            <>
+            ) : (
               <Send size={18} />
-              Send
-            </>
-          )}
-        </button>
+            )}
+          </button>
+        </div>
+
+        {/* Plus dropdown menu */}
+        {plusOpen && (
+          <div className="absolute bottom-12 left-3 z-10 w-52 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setPlusOpen(false)
+                fileInputRef.current?.click()
+              }}
+              className="w-full px-4 py-2.5 text-sm text-left hover:bg-slate-50 flex items-center gap-2"
+            >
+              <Upload size={16} className="text-slate-600" /> Upload file
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPlusOpen(false)
+                imageInputRef.current?.click()
+              }}
+              className="w-full px-4 py-2.5 text-sm text-left hover:bg-slate-50 flex items-center gap-2"
+            >
+              <ImageIcon size={16} className="text-slate-600" /> Upload image
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Hidden File Inputs */}

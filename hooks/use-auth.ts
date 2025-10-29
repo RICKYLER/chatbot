@@ -25,7 +25,7 @@ export function useAuth() {
     }
   }, [])
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string): Promise<void> => {
     setError("")
     setLoading(true)
     try {
@@ -38,20 +38,19 @@ export function useAuth() {
       }
       localStorage.setItem("chat_auth_user", JSON.stringify(newUser))
       setUser(newUser)
-      return newUser
+      return Promise.resolve()
     } catch (err) {
       setError("Sign in failed. Check your credentials.")
-      throw err
+      return Promise.reject(err)
     } finally {
       setLoading(false)
     }
   }
 
-  const signUp = async (name: string, email: string, password: string) => {
+  const signUp = async (name: string, email: string, password: string): Promise<void> => {
     setError("")
     setLoading(true)
     try {
-      // TODO: Replace with real backend API call
       await new Promise((res) => setTimeout(res, 700))
       const newUser: User = {
         id: Date.now(),
@@ -60,7 +59,7 @@ export function useAuth() {
       }
       localStorage.setItem("chat_auth_user", JSON.stringify(newUser))
       setUser(newUser)
-      return newUser
+      return Promise.resolve()
     } catch (err) {
       setError("Registration failed. Try again.")
       throw err
@@ -69,7 +68,7 @@ export function useAuth() {
     }
   }
 
-  const signInWithSocial = async (provider: "google" | "github" | "facebook") => {
+  const signInWithSocial = async (provider: "google" | "github" | "facebook"): Promise<void> => {
     setError("")
     setLoading(true)
     try {
@@ -82,7 +81,7 @@ export function useAuth() {
       }
       localStorage.setItem("chat_auth_user", JSON.stringify(newUser))
       setUser(newUser)
-      return newUser
+      return Promise.resolve()
     } catch (err) {
       setError(`Failed to sign in with ${provider}.`)
       throw err

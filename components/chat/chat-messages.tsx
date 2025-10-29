@@ -49,7 +49,7 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
 
   return (
     <>
-      <div className="flex-1 overflow-auto p-6 space-y-4">
+      <div className="flex-1 overflow-auto p-3 sm:p-6 space-y-3 sm:space-y-4">
         {messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
@@ -61,7 +61,7 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
           messages.map((msg) => (
             <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-2xl px-4 py-3 rounded-lg ${
+                className={`max-w-[85%] sm:max-w-2xl px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg break-words ${
                   msg.role === "user"
                     ? "bg-indigo-600 text-white"
                     : msg.isMathResponse
@@ -78,7 +78,7 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
                 )}
 
                 {msg.files && msg.files.length > 0 && (
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-2 sm:mt-3 space-y-2">
                     {msg.files.map((file) => (
                       <div key={file.id}>
                         {file.type === "image" && file.preview ? (
@@ -89,7 +89,7 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
                             <img
                               src={file.preview || "/placeholder.svg"}
                               alt={file.name}
-                              className="max-w-xs rounded-lg object-cover"
+                              className="w-40 sm:w-64 max-w-full rounded-lg object-cover"
                             />
                           </div>
                         ) : (
@@ -99,7 +99,7 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
                             }`}
                           >
                             <div
-                              className={`w-10 h-10 rounded flex items-center justify-center text-xs font-bold ${
+                              className={`w-9 h-9 sm:w-10 sm:h-10 rounded flex items-center justify-center text-[10px] sm:text-xs font-bold ${
                                 msg.role === "user" ? "bg-indigo-400" : "bg-slate-300"
                               }`}
                             >
@@ -107,13 +107,13 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
                             </div>
                             <div className="flex-1 min-w-0">
                               <p
-                                className={`text-xs font-medium truncate ${
+                                className={`text-[11px] sm:text-xs font-medium truncate ${
                                   msg.role === "user" ? "text-indigo-100" : "text-slate-700"
                                 }`}
                               >
                                 {file.name}
                               </p>
-                              <p className={`text-xs ${msg.role === "user" ? "text-indigo-200" : "text-slate-500"}`}>
+                              <p className={`text-[11px] sm:text-xs ${msg.role === "user" ? "text-indigo-200" : "text-slate-500"}`}>
                                 {(file.size / 1024).toFixed(1)} KB
                               </p>
                             </div>
@@ -125,7 +125,7 @@ export function ChatMessages({ messages, onUpscaleImage, onEnhanceImage, isLoadi
                 )}
 
                 <p
-                  className={`text-xs mt-1 ${
+                  className={`text-[10px] sm:text-xs mt-1 ${
                     msg.role === "user" ? "text-indigo-100" : msg.isMathResponse ? "text-slate-400" : "text-slate-500"
                   }`}
                 >

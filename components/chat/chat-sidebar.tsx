@@ -14,6 +14,8 @@ interface ChatSidebarProps {
   currentModel: string
   onMathModeChange?: (enabled: boolean) => void
   mathModeEnabled?: boolean
+  variant?: "sidebar" | "drawer"
+  showCollapseToggle?: boolean
 }
 
 export function ChatSidebar({
@@ -26,8 +28,11 @@ export function ChatSidebar({
   currentModel,
   onMathModeChange,
   mathModeEnabled = false,
+  variant = "sidebar",
+  showCollapseToggle = true,
 }: ChatSidebarProps) {
   const [isOpen, setIsOpen] = useState(true)
+  const isDrawer = variant === "drawer"
 
   const aiModels = [
     { id: "qwen3-235b", name: "Venice Large 1.1 (Qwen)", provider: "Venice AI" },
@@ -39,18 +44,18 @@ export function ChatSidebar({
 
   return (
     <div
-      className={`${
-        isOpen ? "w-64" : "w-20"
-      } bg-slate-900 text-white flex flex-col transition-all duration-300 border-r border-slate-700`}
+      className={`${isDrawer ? "w-64" : isOpen ? "w-64" : "w-20"} bg-slate-900 text-white flex flex-col transition-all duration-300 border-r border-slate-700 h-full`}
     >
       {/* Header */}
       <div className="p-4 border-b border-slate-700">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full text-left hover:bg-slate-800 p-2 rounded transition"
-        >
-          {isOpen ? "☰" : "→"}
-        </button>
+        {showCollapseToggle && !isDrawer && (
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="w-full text-left hover:bg-slate-800 p-2 rounded transition"
+          >
+            {isOpen ? "☰" : "→"}
+          </button>
+        )}
       </div>
 
       {/* New Chat Button */}

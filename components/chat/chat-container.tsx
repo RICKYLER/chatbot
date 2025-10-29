@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import type { User } from "@/hooks/use-auth"
 import { useChatHistory } from "@/hooks/use-chat-history"
 import { ChatHeader } from "./chat-header"
@@ -27,6 +27,18 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
   const [currentSessionId, setCurrentSessionId] = useState<string | undefined>()
   const [isLoading, setIsLoading] = useState(false)
   const { sessions, addSession, deleteSession, updateSessionMessageCount } = useChatHistory()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Prevent background scroll when the mobile drawer is open
+  useEffect(() => {
+    if (sidebarOpen) {
+      const original = document.body.style.overflow
+      document.body.style.overflow = "hidden"
+      return () => {
+        document.body.style.overflow = original
+      }
+    }
+  }, [sidebarOpen])
 
   const handleSendMessage = async (content: string, files: FileUpload[]) => {
     const isGenerateRequest = content.toLowerCase().includes("generate")
@@ -337,22 +349,64 @@ export function ChatContainer({ user, onSignOut }: ChatContainerProps) {
   }
 
   return (
-    <div className="h-screen flex bg-white">
-      <ChatSidebar
-        sessions={sessions}
-        currentSessionId={currentSessionId}
-        onSelectSession={handleSelectSession}
-        onNewChat={handleNewChat}
-        onDeleteSession={deleteSession}
-        onModelChange={setCurrentModel}
-        currentModel={currentModel}
-        onMathModeChange={setMathModeEnabled}
-        mathModeEnabled={mathModeEnabled}
-      />
+    <div className="h-screen flex bg-white overflow-hidden">
+      {/* Desktop sidebar */}
+      <div className="hidden md:block">
+        <ChatSidebar
+          sessions={sessions}
+          currentSessionId={currentSessionId}
+          onSelectSession={handleSelectSession}
+          onNewChat={handleNewChat}
+          onDeleteSession={deleteSession}
+          onModelChange={setCurrentModel}
+          currentModel={currentModel}
+          onMathModeChange={setMathModeEnabled}
+          mathModeEnabled={mathModeEnabled}
+          variant="sidebar"
+          showCollapseToggle={true}
+        />
+      </div>
+
+      {/* Mobile drawer */}
+      {sidebarOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside
+            className={`fixed left-0 top-0 z-50 h-full w-64 md:hidden transform transition-transform duration-300 bg-white shadow-xl ${
+              sidebarOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+            role="dialog"
+            aria-modal="true"
+          >
+            <ChatSidebar
+              sessions={sessions}
+              currentSessionId={currentSessionId}
+              onSelectSession={(id) => {
+                setSidebarOpen(false)
+                handleSelectSession(id)
+              }}
+              onNewChat={() => {
+                setSidebarOpen(false)
+                handleNewChat()
+              }}
+              onDeleteSession={deleteSession}
+              onModelChange={setCurrentModel}
+              currentModel={currentModel}
+              onMathModeChange={setMathModeEnabled}
+              mathModeEnabled={mathModeEnabled}
+              variant="drawer"
+              showCollapseToggle={false}
+            />
+          </aside>
+        </>
+      )}
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
-        <ChatHeader user={user} onSignOut={onSignOut} />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <ChatHeader user={user} onSignOut={onSignOut} onToggleSidebar={() => setSidebarOpen((v) => !v)} />
         <ChatMessages
           messages={messages}
           onUpscaleImage={handleUpscaleImage}
